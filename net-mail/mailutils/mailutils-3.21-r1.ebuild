@@ -1,4 +1,3 @@
-# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
@@ -14,8 +13,8 @@ SRC_URI="mirror://gnu/mailutils/${P}.tar.xz"
 
 LICENSE="GPL-3+ LGPL-3+"
 SLOT="0"
-KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~hppa ~loong ~ppc ~ppc64 ~riscv ~s390 ~sparc ~x86 ~x64-macos"
-IUSE="berkdb bidi +clients emacs gdbm sasl guile kerberos kyotocabinet \
+KEYWORDS="*"
+IUSE="berkdb bidi +clients emacs gdbm sasl kerberos kyotocabinet \
 	ldap mysql nls pam postgres python servers split-usr ssl static-libs test +threads tcpd \
 	tokyocabinet"
 RESTRICT="!test? ( test )"
@@ -26,13 +25,11 @@ RDEPEND="
 	sys-libs/ncurses:=
 	sys-libs/readline:=
 	dev-libs/libltdl:0
-	virtual/libcrypt:=
 	virtual/mta
 	berkdb? ( sys-libs/db:= )
 	bidi? ( dev-libs/fribidi )
 	emacs? ( >=app-editors/emacs-23.1:* )
 	gdbm? ( sys-libs/gdbm:= )
-	guile? ( ${GUILE_DEPS} )
 	kerberos? ( virtual/krb5 )
 	kyotocabinet? ( dev-db/kyotocabinet )
 	ldap? ( net-nds/openldap:= )
@@ -56,7 +53,6 @@ BDEPEND="
 "
 
 REQUIRED_USE="
-	guile? ( ${GUILE_REQUIRED_USE} )
 	python? ( ${PYTHON_REQUIRED_USE} )
 	servers? ( tcpd ldap )"
 
@@ -67,16 +63,11 @@ PATCHES=(
 )
 
 pkg_setup() {
-	use guile && guile-single_pkg_setup
 	use python && python-single-r1_pkg_setup
 }
 
 src_prepare() {
 	default
-	if use guile; then
-		guile_bump_sources
-		sed -i -e "s|guile|${GUILE}|" libmu_scm/tests/testsuite || die
-	fi
 	if use mysql; then
 		sed -i -e /^INCLUDES/"s:$:$(mysql_config --include):" \
 			sql/Makefile.am || die
@@ -88,10 +79,6 @@ src_configure() {
 	# bug #943873
 	append-cflags -std=gnu17
 
-	if use guile; then
-		export GUILE_SNARF="${GUILESNARF}"
-		export GUILE_TOOLS="${GUILE/guile/guile-tools}"
-	fi
 
 	# maildir is the Gentoo default
 	econf \
@@ -101,7 +88,6 @@ src_configure() {
 		$(use_with bidi fribidi) \
 		$(use_with gdbm) \
 		$(use_with sasl gsasl) \
-		$(use_with guile) \
 		$(use_with kerberos gssapi) \
 		$(use_with ldap) \
 		$(use_with mysql) \
@@ -137,7 +123,6 @@ src_install() {
 	insinto /etc/mailutils.d
 	doins "${FILESDIR}/mail"
 
-	use guile && guile_unstrip_ccache
 
 	if use python; then
 		python_optimize
