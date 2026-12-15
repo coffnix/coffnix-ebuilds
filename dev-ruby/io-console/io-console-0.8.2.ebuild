@@ -3,7 +3,7 @@
 
 EAPI=7
 
-USE_RUBY="ruby32 ruby33 ruby34 ruby40"
+USE_RUBY="ruby31 ruby32 ruby33 ruby34 ruby40"
 
 RUBY_FAKEGEM_EXTENSIONS=(ext/io/console/extconf.rb)
 RUBY_FAKEGEM_EXTENSION_LIBDIR="lib/io"
