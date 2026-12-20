@@ -91,6 +91,7 @@ src_prepare() {
 	# Evitar otimizações agressivas que causam falhas
 	replace-flags -O3 -O2
 	strip-flags
+	append-cflags -Wno-error=incompatible-pointer-types
 
 	if ! use test; then
 		# Desativar testes se não desejado
